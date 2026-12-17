@@ -1,0 +1,15 @@
+.tools/
+node_modules/
+*.sqlite*
+.env*
+public/ui.js
+*.mp4
+*.mov
+*.zip
+.DS_Store
+data/
+RECON-*-audit.pdf
+RECON-*-receipt.pdf
+
+*.pdf
+docs/SUBMISSION.md

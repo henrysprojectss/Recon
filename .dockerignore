@@ -1,0 +1,13 @@
+*
+!package*.json
+!app.js
+!ui.js
+!core.js
+!server.js
+!verify.js
+!public/
+public/ui.js
+!landing.js
+!payroll.js
+!certificate.js
+!comparison.js
