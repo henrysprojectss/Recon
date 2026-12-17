@@ -12,7 +12,7 @@ Use Node 24 and npm. Run `npm ci`, then `npm start`. Open http://127.0.0.1:4173.
 
 1. Choose Try demo, then Fresh demo for a clean simulated account.
 2. Choose New payroll and download Sample CSV. Upload it or choose Use sample payroll.
-3. Simulate 5 payments. Choose Simulate interruption, then Reconnect. You can also reload the tab.
+3. By default all ready recipients are included. Select **Test interruption** on a fresh payroll with six or more recipients, simulate five payments, then choose Reconnect. You can also reload the tab.
 4. Upload the same file again or choose Resume payroll. Check the five confirmed rows and simulate the remaining seven.
 5. Select Verify payroll for the simulation report. Close it and upload once more. All 12 should be confirmed with no send button. Open Transactions to inspect blocked references, receipts and export the full payment report.
 
@@ -44,7 +44,7 @@ The run on December 17 used 0.01 test USDC per recipient. The script checked eac
 - [First five](https://horizon-testnet.stellar.org/transactions/736b17f8b98874e39fa4f5d6ec3e0cceb3276474910c8bbd9317c477dc546e5f/operations)
 - [Remaining seven](https://horizon-testnet.stellar.org/transactions/598ae1dba442cc0644b3015c4625cb9a9dfaf8d8d00582430f6ae94010f99d63/operations)
 
-For the browser check, open the local site in an extension-enabled browser with Varial set to testnet. Use a separate test wallet with test XLM and at least 0.12 Circle test USDC. Connect, sign the login challenge, then use New payroll and download public/testnet.csv. Confirm five transfers, reload and review seven, then retry the original file. Testnet resets can invalidate these addresses and links. The wallet run completed in two batches. Loss of the submission response was tested separately with simulated network failures.
+For the browser check, open the local site in an extension-enabled browser with Varial set to testnet. Use a separate test wallet with test XLM and at least 0.12 Circle test USDC. Connect, sign the login challenge, then use New payroll and download public/testnet.csv. Select Test interruption, confirm five transfers, reload and review seven, then retry the original file. Testnet resets can invalidate these addresses and links. The wallet run completed in two batches. Loss of the submission response was tested separately with simulated network failures.
 
 ## Payroll workspace
 

@@ -20,13 +20,27 @@ test("demo isolates history, resumes, logs attempts and refuses fake live access
   const { sample } = await api("state");
   assert.ok(sample);
   const data = { csv: sample, payroll: "Team" };
+  const all = (await api("review", data)).rows.map((r) => r.ref);
+  assert.equal(all.length, 12);
+  assert.ok(
+    (await api("prepare", { ...data, expected: all.slice(0, 5) })).error,
+  );
+  assert.equal(
+    (await api("prepare", { ...data, expected: all }, "demo-" + "b".repeat(36)))
+      .count,
+    12,
+  );
   for (const n of [5, 7, 0]) {
     const review = await api("review", { ...data, silent: true });
     const expected = review.rows
       .filter((r) => r.status === "Ready")
       .slice(0, n)
       .map((r) => r.ref);
-    const result = await api("prepare", { ...data, expected });
+    const result = await api("prepare", {
+      ...data,
+      expected,
+      testInterruption: n === 5,
+    });
     assert.equal(result.count, n);
     if (n === 5) assert.ok((await api("prepare", { ...data, expected })).error);
   }

@@ -96,7 +96,12 @@ async function run() {
         .filter((r) => r.status === "Ready")
         .slice(0, count)
         .map((r) => r.ref);
-      const result = await api("prepare", { csv, expected, payroll: "Test" });
+      const result = await api("prepare", {
+        csv,
+        expected,
+        payroll: "Test",
+        testInterruption: count === 5,
+      });
       assert.equal(result.count, count);
       if (!count) break;
       const signed = sign(result.xdr);

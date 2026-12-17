@@ -371,7 +371,11 @@ async function simulate(scenario) {
     );
   }
   const refs = first.rows.map((r) => r.ref);
-  await api("prepare", { ...data, expected: refs.slice(0, 5) });
+  await api("prepare", {
+    ...data,
+    testInterruption: true,
+    expected: refs.slice(0, 5),
+  });
   if (scenario === "drop") {
     await refresh();
     return action("interrupt");
@@ -740,9 +744,21 @@ async function inspect(data) {
  ${table(rows, true)}
  ${!invalid ? btn("saveContacts", "Save recipients", "link") : ""}
  ${warningPanel(flags, warnings)}
- ${invalid ? "<p>Pending rows are locked. Compare conflicts with the original receipts before continuing.</p>" : !count ? "<p>All payments confirmed. Nothing left to send.</p>" : blocked ? "<p>Resolve the health check before approving.</p>" : `<p>Next batch · ${money(total(batch))} USDC · ${demo() ? "simulation only" : "fee shown before signing"}</p>${btn("send", (demo() ? "Simulate " : "Approve ") + count + " payments", "primary full")}`}`,
+ ${invalid ? "<p>Pending rows are locked. Compare conflicts with the original receipts before continuing.</p>" : !count ? "<p>All payments confirmed. Nothing left to send.</p>" : blocked ? "<p>Resolve the health check before approving.</p>" : `${count > 5 && ready.length === rows.length ? '<label class="test-option"><input id="split" type="checkbox"><span>Test interruption<em>Send only the first 5, then simulate a disconnect. Resume separately to pay the rest.</em></span></label>' : ""}<p id="batch-info">Next batch · ${money(total(batch))} USDC · ${demo() ? "simulation only" : "fee shown before signing"}</p>${btn("send", (demo() ? "Simulate " : "Approve ") + count + " payments", "primary full")}`}`,
   );
   const send = modal.querySelector("[data-action=send]");
+  const split = modal.querySelector("#split");
+  if (split && send)
+    split.onchange = () => {
+      const selected = split.checked ? ready.slice(0, 5) : ready;
+      send.textContent =
+        (demo() ? "Simulate " : "Approve ") + selected.length + " payments";
+      $("#batch-info").textContent =
+        money(total(selected)) +
+        " USDC · " +
+        (demo() ? "simulation only" : "Stellar Testnet") +
+        (split.checked ? " · " + (count - 5) + " left for later" : "");
+    };
   if (send && (warnings.length || flags.length)) {
     send.disabled = true;
     $("#ack").onchange = (e) => (send.disabled = !e.target.checked);
@@ -821,8 +837,8 @@ function confirmBatch(tx) {
 }
 async function action(a) {
   if (a === "verify") return verifyPayroll();
-  if (a === "interrupt" && demo()) {
-    await api("interrupt", { id: draft.id });
+  if (a === "interrupt" && draft) {
+    if (demo()) await api("interrupt", { id: draft.id });
     const done = review.filter((r) => r.status === "Confirmed").length;
     main.innerHTML = `<div class="offline">${logo}<small>CONNECTION LOSS · SIMULATION</small><h1>Payroll interrupted</h1><p>${done} of ${review.length} payments confirmed. Reconnect to recover the saved payroll and check who still needs to be paid.</p>${btn("recover", "Reconnect", "primary")}</div>`;
     draft = null;
@@ -890,8 +906,11 @@ async function action(a) {
   if (a === "send") {
     if ((draft.ack?.length || draft.flagAck?.length) && !$("#ack")?.checked)
       throw Error("Review possible duplicates first.");
-    const expected = draft.expected;
-    const tx = await api("prepare", { ...draft, expected });
+    const testInterruption = modal.querySelector("#split")?.checked === true;
+    const expected = testInterruption
+      ? draft.expected.slice(0, 5)
+      : draft.expected;
+    const tx = await api("prepare", { ...draft, expected, testInterruption });
     modal.close();
     if (tx.xdr) {
       if (await confirmBatch(tx)) {
@@ -904,6 +923,13 @@ async function action(a) {
     }
     tab = "Dashboard";
     await refresh();
+    if (
+      testInterruption &&
+      expected.every((ref) =>
+        review.some((r) => r.ref === ref && r.status === "Confirmed"),
+      )
+    )
+      return action("interrupt");
     if (review.length && review.every((r) => r.status === "Confirmed")) {
       const earlier = review.length - tx.count;
       dialog(

@@ -196,6 +196,7 @@ test("preflight checks wallets outside the first batch and fails safely", async 
       await api("prepare", {
         csv,
         payroll: "All",
+        testInterruption: true,
         expected: ["ID", "ref0", "ref1", "ref2", "ref3"],
       })
     ).error,

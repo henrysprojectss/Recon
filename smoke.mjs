@@ -62,8 +62,9 @@ try {
   await p.keyboard.press("Escape");
   await click("New payroll");
   await click("Use sample payroll");
+  await p.getByText("Simulate 12 payments", { exact: true }).waitFor();
+  await p.locator("#split").check();
   await click("Simulate 5 payments");
-  await click("Simulate interruption");
   await click("Reconnect");
   await p.reload();
   await click("Resume payroll");

@@ -344,7 +344,7 @@ export function app(path, server = horizon) {
         return res.json({
           id,
           rows,
-          count: n > 7 ? 5 : n,
+          count: n,
           health: checks,
           comparison,
           flags: anomalies(rows, comparison),
@@ -386,7 +386,12 @@ export function app(path, server = horizon) {
       if (action !== "prepare") throw Error("Unknown action");
       const rows = ledger.review(sender, parseCSV(csv));
       const ready = rows.filter((r) => r.status === "Ready");
-      const batch = ready.slice(0, ready.length > 7 ? 5 : 7);
+      const test = req.body.testInterruption === true;
+      if (test && (ready.length <= 5 || ready.length !== rows.length))
+        throw Error(
+          "Start the interruption test with at least six unpaid recipients.",
+        );
+      const batch = test ? ready.slice(0, 5) : ready;
 
       if (
         JSON.stringify(req.body.expected) !==

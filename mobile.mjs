@@ -11,6 +11,7 @@ try {
     });
     page.setDefaultTimeout(4000);
     const click = async (a) => {
+      if (a === "split") return page.locator("#split").check();
       await page
         .locator('[data-action="' + a + '"]:visible')
         .first()
@@ -28,8 +29,8 @@ try {
       "demo",
       "new",
       "use",
+      "split",
       "send",
-      "interrupt",
       "recover",
       "resume",
       "send",

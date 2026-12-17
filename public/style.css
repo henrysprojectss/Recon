@@ -1106,3 +1106,7 @@ dialog:has(.mapping) .picker [role="listbox"] {
     animation: appear 0.32s ease-out both;
   }
 }
+.test-option {display:flex;align-items:flex-start;gap:12px;padding:14px;border:1px solid #333343;border-radius:12px;cursor:pointer}
+.test-option input {width:18px;height:18px;margin:2px 0;accent-color:#c5b6ff;flex:none}
+.test-option:has(:checked) {background:#211e33;border-color:#9185cb}
+.test-option em {display:block;margin-top:4px;line-height:1.45}
