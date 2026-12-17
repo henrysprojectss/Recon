@@ -22,11 +22,9 @@ export default async function handler(req, res) {
     reply = await run(action, req.body, req.headers, blob);
   } catch (e) {
     console.error("Storage request failed", e.name);
-    return res
-      .status(503)
-      .json({
-        error: "Could not save progress. Refresh to check payment status.",
-      });
+    return res.status(503).json({
+      error: "Could not save progress. Refresh to check payment status.",
+    });
   }
   if (reply.file)
     res.setHeader(
@@ -128,7 +126,9 @@ export async function run(action, body, headers, store) {
         access: "private",
         addRandomSuffix: false,
         allowOverwrite: !!old,
-        ...(old ? { ifMatch: old.blob.etag.replaceAll('"', "") } : {}),
+        ...(old
+          ? { ifMatch: old.blob.etag.replace(/^W[/]/, "").replaceAll('"', "") }
+          : {}),
         contentType: "application/octet-stream",
       });
     return reply;

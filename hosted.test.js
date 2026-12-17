@@ -8,7 +8,7 @@ test("private snapshots survive requests and reject concurrent updates", async (
       return (
         data && {
           statusCode: 200,
-          blob: { etag: `"${etag}"` },
+          blob: { etag: `W/"${etag}"` },
           stream: new Response(data).body,
         }
       );
