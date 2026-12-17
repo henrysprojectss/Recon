@@ -128,7 +128,7 @@ export async function run(action, body, headers, store) {
         access: "private",
         addRandomSuffix: false,
         allowOverwrite: !!old,
-        ...(old ? { ifMatch: old.blob.etag } : {}),
+        ...(old ? { ifMatch: old.blob.etag.replaceAll('"', "") } : {}),
         contentType: "application/octet-stream",
       });
     return reply;
